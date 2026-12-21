@@ -41,17 +41,8 @@ public class DbService : IDisposable
 
             throw ex;
         }
-        finally
-        {
-            try
-            {
-                LogToTextFile();
-            }
-            catch (Exception)
-            {
-                //the catch is empty in order not to crash the system!
-            }
-        }
+        // LogToTextFile() used to run here on every DbService creation. It read and rewrote
+        // the whole log\StackTraces.txt file, which grows forever, so every request got slower over time.
     }
 
     private void LogToTextFile()
