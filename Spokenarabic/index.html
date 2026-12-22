@@ -1,0 +1,682 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" dir="rtl" lang="he">
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css'>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="./mainutilv06.js"></script>
+  <script src="./searchv03.js"></script>
+  
+  <link rel="stylesheet" href="./searchv01.css">
+  <link rel="icon" href="flag.png">
+  <link rel="apple-touch-icon" href="flag.png">
+ 
+  <script>
+   
+    var serverurl = "https://amir-325409.oa.r.appspot.com/"; 
+    //var serverurl = "https://roadtorecovery.loca.lt/"; 
+    //var serverurl = "http://localhost:8081/";
+    var errortry = 3;
+
+    var aboutpage = "aboutpage";
+    var blesspage = "blesspage";
+    var homepage = "homepage";
+    var proverbspage = "proverbspage";
+    var belongingpage = "belongingpage";
+    var dicpage = "dicpage";
+   
+    var titlepref = "&nbspערבית מדוברת פלסטינית - "
+
+    var homehi = `<i class="fa fa-home fa-lg ">`
+    var belonginghi = `<i style="color:white" class="fa fa-handshake-o fa-lg ">`
+    var blesshi = `<i class="fa fa-hand-spock-o fa-lg ">`
+    var proverbshi = `<i style="color:white" class="fa fa-wechat fa-lg ">`
+    var abouthi = `<i class="fa fa-info fa-lg ">`
+    var dichi = `<i class="fa fa-book fa-lg ">`
+
+
+    var homebc = "rgb(0, 255, 255)";
+    var belongingbc = "rgb(0, 128, 128)";
+    var blessbc = "rgb(220, 131, 253)";
+    var proverbsbc = "rgb(134, 68, 195)";
+    var aboutbc = "rgb(192, 192, 192)";
+    var dicbc = "rgb(74, 189, 172)";
+
+    var hometbltblbc = "rgb(183, 255, 245)";
+    var belongintblgbc = "rgb(183, 255, 245)";
+    var blesstblbc = "rgb(253, 131, 220)";
+    var proverbstblbc = "rgb(195, 68, 134)";
+    
+
+    var notesbc =  "rgb(194, 255, 200)";
+    var httprtr =0;
+   
+    
+    
+    function allAjaxRequest () {
+    $.ajax({
+      url: serverurl + "all",
+      datatype: "json",
+      type: "GET",
+      success: function (data) {
+       document.getElementById("infform").innerHTML="";
+       autocomplete(document.getElementById("myInputTaatik"), data.roots.taatik);           
+       autocomplete(document.getElementById("myInputHebrew"), data.roots.hebrew.sort());
+       belongingJson = data.belonging; 
+       displayBelonging();
+       blessingsJson = data.blessings; 
+       showAccordionBless(); 
+       proverbsJson = data.proverbs; 
+       showAccordionProverbs(); 
+       // proverb of the day
+       cat =  data.proverbs.proverbs[Math.floor(Math.random() * data.proverbs.proverbs.length)];
+                
+       pro = cat.val[Math.floor(Math.random() * cat.val.length)];
+       txt = `<div class= "tet-right"><b>פתגם היום</b>` + `<br><br>` + pro.proverb + `<br><br>` + pro.proverbA + `<br><br>`  + pro.meaning + `<br><br>` + pro.nts + `</div>`
+       document.getElementById("proverbsday").innerHTML =  txt; 
+       
+       document.getElementById("description").innerHTML=data.about.description; 
+       document.getElementById("new").innerHTML=data.about.whatsNew;   
+       document.getElementById("fixed").innerHTML=data.about.whatsFixed; 
+       document.getElementById("ver").innerHTML=data.about.version; 
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+       httprtr++;
+        if (httprtr > 2) {
+                    document.getElementById("infform").innerHTML= `<h3 class = "mr-sm-3 mt=5"> תקלה במערכת, נסו שוב מאוחר יותר</h3>`;
+       } else {
+        setTimeout(() => {
+          allAjaxRequest();
+        }, 200) // if there was an error, wait 200 ms and re-run the function               
+      
+       
+       }
+      }
+    
+    })
+   }
+
+  </script>
+ <style>
+   .wrapper{
+  width: 100%;
+  max-width: 1200px; 
+  max-height: auto; 
+  margin: 0 auto; 
+
+   }
+.videoWrapper{
+  width:100%;
+  height: 100%;
+  position: relative;
+  padding-top: 100%;
+  overflow: hidden;
+}
+   iframe{
+  position: absolute;
+  top: 0;
+  bottom:0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+ }
+ 
+ #sentencemain .card .card-header {
+  border: 0;
+  padding: 0;
+}
+
+#sentencemain .btn  {
+  padding: 0;
+  border: none;
+  background: none;
+ 
+}
+
+#sentencemain .card .card-header .btn-header-link {
+  color: black;
+  display: block;
+  text-align: right;
+  background: rgb(0, 255, 255);
+  padding: 5px;
+  font-size:1.2em;
+  border: none;
+}
+
+#sentencemain .card .card-header .btn-header-link:after {
+  content: "\f0d8";
+  font-family: 'FontAwesome';
+  font-weight: 1000;
+  float: left;
+}
+
+#sentencemain .card .card-header .btn-header-link.collapsed {
+  background: rgb(0, 255, 255);;
+ 
+}
+
+#sentencemain .card .card-header .btn-header-link.collapsed:after {
+  content: "\f0d7";
+}
+
+
+
+#sentencemain .card .collapse {
+  border: 0;
+}
+
+ 
+ #blessmain .card .card-header {
+  border: 0;
+  padding: 0;
+}
+
+#blessmain .btn  {
+  padding: 0;
+  border: none;
+  background: none;
+ 
+}
+
+#blessmain .card .card-header .btn-header-link {
+  color: black;
+  display: block;
+  text-align: right;
+  background: rgb(220, 131, 253);
+  padding: 5px;
+  font-size:1.2em;
+  border: none;
+}
+
+#blessmain .card .card-header .btn-header-link:after {
+  content: "\f0d8";
+  font-family: 'FontAwesome';
+  font-weight: 1000;
+  float: left;
+}
+
+#blessmain .card .card-header .btn-header-link.collapsed {
+  background: #f8f9fa;
+ 
+}
+
+#blessmain .card .card-header .btn-header-link.collapsed:after {
+  content: "\f0d7";
+}
+
+
+
+#blessmain .card .collapse {
+  border: 0;
+}
+
+#promain .card .card-header {
+  border: 0;
+  padding: 0;
+}
+
+#promain .btn  {
+  padding: 0;
+  border: none;
+  background: none;
+ 
+}
+
+#promain .card .card-header .btn-header-link {
+  color: white;
+  display: block;
+  text-align: right;
+  background: rgb(134, 68, 195);
+  padding: 5px;
+  font-size:1.2em;
+  border: none;
+}
+
+#promain .card .card-header .btn-header-link:after {
+  content: "\f0d8";
+  font-family: 'FontAwesome';
+  font-weight: 1000;
+  float: left;
+}
+
+#promain .card .card-header .btn-header-link.collapsed {
+  background: #f8f9fa;
+  color: black
+ 
+}
+
+#promain .card .card-header .btn-header-link.collapsed:after {
+  content: "\f0d7";
+}
+
+
+#promain .card .collapse {
+  border: 0;
+}
+
+
+
+ </style>
+<title>אפליקצית עזר לערבית מדוברת</title>
+
+
+</head>
+
+<body onunload="stopAudio()">
+
+  
+    <header>
+      <!-- Fixed navbar -->
+      <nav style="zoom:100%" id="headerbar" class="navbar navbar-expand-md fixed-top" style="background-color:#fffdfd">
+        <div id = "mytitle" class ="text-black small"><i class="fa fa-info fa-lg ml-2"></i></div>
+ 
+        <div class="d-flex w-10 order-1 navbar-nav mr-auto">
+          <span class="order-1 order-md-last"><img src="./flag.png" class="rounded" alt="" width="35" height="25"> </span>
+         </div> 
+      </nav>
+    </header>
+    
+    <!--footer-->
+    <footer >
+      
+      <div style="zoom:100%" class = "col-12 fixed-bottom">
+        <div class= "row">
+          
+            <!--
+            <div class="container-fluid">
+              <div class="row">
+                <div  id="notes" class="col-12 pull-right text-right pt-1 pb-1 mr-1"></i></div>
+               
+            </div>
+          </div>
+        -->
+        
+    <div class= "row"></div>
+     <div class="container-fluid p-0">
+       
+      
+        <nav class="navbar  navbar-dark  bg-dark p-0">
+        
+         <div class="text-center btn-group d-flex  order-0 p-0">
+<!--
+           <button id = "homebtn" class = "btn btn-dark pb-0 pt-2 mr-2" onclick = "show(homepage)">
+           <div class="col">   
+             <div class="row"> 
+               <i class="small fa fa-home fa-lg p-0"></i>
+             </div>
+             <div class="row text-center">
+               <div class="text-center text-white small p-0">הטיות</div>
+            </div>
+           </div>
+         </button>>
+        -->
+
+        <button id ="homebtn" class = "btn  btn-dark pb-0 mr-2 pt-2" onclick = "show(homepage)">
+          <div class="col">   
+           <div class="row"> 
+            <i class="small fa fa-home fa-lg p-0 "></i>
+           </div>
+           <div class="row text-center">
+             <div class="text-center text-white small">הטיות</div>
+          </div>
+         </div>
+        </button>
+
+        <button id ="belongingbtn" class = "btn  btn-dark pb-0 pt-2" onclick = "show(belongingpage)">
+          <div class="col">   
+           <div class="row"> 
+            <i class="small fa fa-handshake-o fa-lg p-0 "></i>
+           </div>
+           <div class="row text-center">
+             <div class="text-center text-white small">שייכות</div>
+          </div>
+         </div>
+        </button>
+ 
+         <button id = "blessbtn" class = "btn  btn-dark pb-0 pt-2" onclick = "show(blesspage)">
+         <div class="col ">   
+          <div class="row"> 
+           <i class="small fa fa-hand-spock-o  fa-lg "></i>
+          </div>
+          <div class="row text-center">
+            <div class="text-center text-white small">ברכות</div>
+         </div>
+         </div>
+       </button>
+
+       <button id = "proverbsbtn" class = "btn  btn-dark pb-0 pt-2" onclick = "show(proverbspage)">
+        <div class="col">   
+         <div class="row"> 
+           <i class="fa fa-wechat fa-lg "></i>
+         </div>
+         <div class="row text-center">
+           <div class="text-center text-white small">פתגמים</div>
+          </div>
+          </div>
+       </button>
+
+       <button id = "dicbtn" class = "btn  btn-dark pb-0 pt-2" onclick = "show(dicpage)">
+        <div class="col">   
+         <div class="row"> 
+           <i class="fa fa-book fa-lg "></i>
+         </div>
+         <div class="row text-center">
+           <div class="text-center text-white small">מילונים</div>
+          </div>
+          </div>
+       </button>
+
+         </div>
+
+         <div class="d-flex w-5 order-1 navbar-nav mr-auto p-0">
+           <button id = "aboutbtn" class = "small btn  btn-dark pb-0 pt-2" onclick = "show(aboutpage)">
+           <div class="col  ">   
+             <div class="row "> 
+               <i class="fa fa-info fa-lg"></i> 
+             </div>
+             <div class="row ">
+               <div class="text-white small">אודות</div>
+            </div>
+           </div>
+           </button>
+        </div>
+       </nav>
+      </div>
+       </footer>
+    <!--footer-->
+   
+   
+    <div  class = "container-fluid mt-5" style="margin-bottom: 50px">
+      <div class = "row">
+        <div class = "col-12 col-lg-6">
+       <!-- home-->
+      <div id = "homedoc" >
+      
+      <form id= "searchform"  class="mr-2" autocomplete="off" action="JavaScript:displayRoots()">
+       <div class="form-group d-flex flex-col " > 
+        <div class="autocomplete has-search" >
+           <span class="fa fa-search form-control-feedback"></span> 
+           <input   id="myInputTaatik"  size = "10" class="form-control " type="text" placeholder="" aria-label="Search"  onkeyup="keypress(event)" onfocus="focusHebSearch(this)" >
+        </div>   
+       <div  class="autocomplete has-search"  style="margin-right: 5px;"> 
+           <span class="fa fa-search form-control-feedback"></span> 
+           <input   id="myInputHebrew" size = "23" class="form-control" type="text" placeholder="" aria-label="Search" onkeyup="keypress(event)"  onfocus="focusTatSearch(this)">
+       </div>
+       <div class ="mt-2" id ="shlilaID"> </div>
+      
+      </div>
+     
+    </form>
+    <script>
+      
+    if (screen.width < 700) {
+      document.getElementById("myInputTaatik").placeholder="שורש";
+      document.getElementById("myInputHebrew").placeholder="שם הפועל";
+    } else {
+      document.getElementById("myInputTaatik").placeholder="שורש (תעתיק)";
+      document.getElementById("myInputHebrew").placeholder="שם הפועל (משמעות)";
+    } 
+    </script>
+
+    <form id= "infform" class="form-inline p-0 mr-2"> 
+      <div class="spinner-border text-primary  mr-5"></div> 
+    </form>
+   
+       <div  class = "container-fluid  ml-2" id = divTable style="margin-bottom: 100px" > </div>
+       <!--
+       <div class="container-fluid fixed-bottom" style="margin: 45px 0;"> 
+          <div  id="noteshome" class="col-12 pull-right text-right pt-1 pb-2" style="background-color:rgb(194, 255, 200)"><i class="fa fa-commenting-o fa-lg" aria-hidden="true" ></i></div>
+       </div>  
+         -->
+      </div>
+   
+      <!-- belonging-->
+      <div id = "belongingdoc">   
+      <div id="belongingtable" > </div>
+
+      </div>
+
+       <!-- bless-->
+       <div id = "blessdoc">   
+         
+            <div id="accordionBless" style=" margin-bottom: 70px"> </div>
+             <!-- notes
+            <div class="container-fluid fixed-bottom" style="margin: 45px 0;"> 
+                <div  id="notesbless" class="col-12 pull-right text-right pt-1 pb-2" style="background-color:rgb(194, 255, 200)"><i class="fa fa-commenting-o fa-lg" aria-hidden="true" ></i></div>
+            </div>
+            -->
+       </div>
+       <!-- proverbs-->
+      <div id = "proverbsdoc"> 
+        
+           
+              <div  id="accordionProverbs" style="margin-bottom: 70px"> </div>
+             <!-- notes
+             
+              <div class="container-fluid fixed-bottom" style="margin: 45px 0;"> 
+                <div  id="notesproverbs" class="col-12 pull-right text-right pt-1 pb-2" style="background-color:rgb(194, 255, 200)"><i class="fa fa-commenting-o fa-lg" aria-hidden="true" ></i></div>
+            </div>
+             -->
+      </div>
+       
+       <!-- dictionary-->
+      <div id = "dicdoc"> 
+               
+        <ul class="nav nav-tabs">
+          <li><h5>בחרו מילון:</h5></li>
+          <li class  = "mr-2"><a  data-toggle="tab" href="#dic1"><h5>מדרסה</h5></a></li>
+          <li class  = "mr-2"><a  data-toggle="tab" href="#dic2"><h5>שפה1</h5></a></li>
+        </ul>
+       
+        <div class="tab-content">
+          <div id="dic1" class="tab-pane fade in active">
+            <div class="wrapper">
+             <div class="videoWrapper">
+              <iframe src="https://rothfarb.info/ronen/arabic/"></iframe>
+             </div>
+            </div>
+          </div>
+          <div id="dic2" class="tab-pane fade">
+             <div class="wrapper">
+               <div class="videoWrapper">
+                 <iframe src="https://beelangodictionaries.com/"></iframe>
+                 
+               </div>
+             </div>
+          </div>
+          <div id="dic3" class="tab-pane fade">
+            <div class="wrapper">
+              <div class="videoWrapper">
+                <iframe src="https://www.lexilogos.com/english/arabic_dictionary.htm/"></iframe>
+              </div>
+            </div>
+         </div>
+         
+        
+      </div> 
+      </div>
+
+       <!-- about-->
+      <div id = "aboutdoc"> 
+        <div class="card-header pt-0 pb-1">
+        
+          <div class=" text-right  h5 ">ערבית מדוברת פלסטינית</div>
+          <div id = ver class=" text-right small" dir="ltr"></div>
+          <div class ="text-right small mt-2" dir="ltr">© 2014 - 2023  GUI - Design Ltd. All rights reserved </div>
+         
+      </div>
+  
+        <div class="card-body  text-right mr-2 ">
+          <div id="error"></div>
+          <p id= "description"></p>
+          <h5 class = "mt-2">מה חדש</h5>
+          <div class = "mt-2" id = "new"></div>
+
+          <h5 class = "mb-10 mt-2">מה תוקן</h5>
+          <div class = "mt-2" id = "fixed"></div>
+
+          <h5 class = "mt-3">תמיכה</h5>
+          <h6>  נא לפנות ל<b>אמיר אדר</b>  </h6>
+          <div class="container-fluid ">
+            <div class="row">      
+              <div class="col-1" style="text-align:right;"><i class="fa fa-whatsapp fa-lg ml-1"></i></div>
+              <div class="col-7" style="text-align:right;text-decoration:none"><a href="https://wa.me/972547298599" target="_blank">WhatsApp</a></div> 
+              <div class="col-4" style="text-align:right;"></div>
+            </div>
+            <div class="row mt-2">      
+              <div class="col-1" style="text-align:right;"><i class="fa fa-phone fa-lg ml-1"></i></div>
+              <div class="col-7" style="text-align:right;text-decoration:none"><a href="tel:0547298599">054-7298599</a></div> 
+              <div class="col-4" style="text-align:right;"></div>
+            </div>
+            
+            <div class="row mt-2">
+              <div class="col-1" style="text-align:right;"><i class="fa fa-envelope fa-lg ml-1"></i></div>
+              <div class="col-9" style="text-align:right;"><a href="mailto:Amir@GUI-Design.com">amir@gui-design.com</a></div>
+              <div class="col-2" style="text-align:right;"></div>
+            </div>
+            </div>
+            <p></p>
+            <h5 class = "mt-3">השתתפו</h5>
+            <div><b>איל אופק</b> - ייעוץ לשוני</div>
+            <div class="container-fluid ">
+            <div class="row mt-2">      
+              <div class="col-1" style="text-align:right;"><i class="fa fa-phone fa-lg ml-1"></i></div>
+             <div class="col-7" style="text-align:right;text-decoration:none"><a href="tel:0523864369">052-3864369</a></div> 
+              <div class="col-4" style="text-align:right;"></div>
+            </div>
+            
+            <div class="row mt-2">
+              <div class="col-1" style="text-align:right;"><i class="fa fa-envelope fa-lg ml-1"></i></div>
+              <div class="col-7" style="text-align:right;"><a href="mailto:eofek1956@gmail.com">eofek1956@gmail.com</a></div>
+              <div class="col-4" style="text-align:right;"></div>
+            </div>
+           </div>
+            <div class = "mt-2" style="text-align:right;"><b>יניב יסעור</b> - פיתוח אפליקציה </div>
+
+            <div class = "mt-2"> <b> אלה וולסטרה</b>, שפה 1 - אולפן הקלטות</div>
+            <div class="container-fluid ">
+            <div class="row mt-2">      
+              <div class="col-1" style="text-align:right;"><i class="fa fa-phone fa-lg ml-1"></i></div>
+             <div class="col-7" style="text-align:right;text-decoration:none"><a href="tel:099560746">09-9560746</a></div> 
+              <div class="col-4" style="text-align:right;"></div>
+            </div>
+            </div>
+            <div class = "mt-2"><b>אילין אבו נוסרה</b> - הקלטות </div>
+          
+       
+            <div class = "mt-4 small  text-left" style="font-size:10px" dir = "ltr">DISCLAIMER - THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,<BR>INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,<BR>FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.<BR>IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,<BR>DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,<BR>ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR<BR>OTHER DEALINGS IN THE SOFTWARE."
+            </div>
+
+           
+           
+           
+  </script>
+</div>
+      </div>
+          
+    </div>
+    <div class = "col-6 d-md-none d-sm-none d-none d-lg-block ">
+      <div>
+        
+        <div class="card">
+          <div id = "proverbsday" class="card-body text-right"></div>  
+        </div>
+        
+      </div>
+    </div>
+    </div>
+    </div>
+
+
+ </body>
+ <script>
+  $(document).ready(function(){
+      httprtr =0;
+      allAjaxRequest();
+      hideall();
+      document.getElementById("homedoc").style.display = "block";
+      document.getElementById("mytitle").innerHTML=   homehi + titlepref + "הטיית פעלים";
+      document.getElementById("homebtn").disabled = true;
+      document.getElementById("headerbar").style.backgroundColor = homebc
+     // document.getElementById("homebtn").style.backgroundColor = homebc
+     
+  }); 
+
+  function enablebtns() {
+    document.getElementById("homebtn").disabled = false;
+    document.getElementById("belongingbtn").disabled = false;
+    document.getElementById("blessbtn").disabled = false;
+    document.getElementById("proverbsbtn").disabled = false;
+    document.getElementById("aboutbtn").disabled = false;
+    document.getElementById("dicbtn").disabled = false;
+   // document.getElementById("homebtn").style.backgroundColor = "#343a40";
+   // document.getElementById("belongingbtn").style.backgroundColor = "#343a40";
+   // document.getElementById("blessbtn").style.backgroundColor ="#343a40";
+  // document.getElementById("proverbsbtn").style.backgroundColor = "#343a40";
+  //  document.getElementById("aboutbtn").style.backgroundColor = "#343a40";
+  }
+
+  function hideall() {
+    document.getElementById("homedoc").style.display = "none";
+    document.getElementById("belongingdoc").style.display = "none"; 
+    document.getElementById("blessdoc").style.display = "none";
+    document.getElementById("proverbsdoc").style.display = "none";
+    document.getElementById("aboutdoc").style.display = "none"; 
+    document.getElementById("dicdoc").style.display = "none"; 
+  }
+  function show(activepage) {
+    hideall();
+    stopAudio();
+    enablebtns();
+    if (activepage == homepage) {
+      document.getElementById("homedoc").style.display = "block";
+      document.getElementById("homebtn").disabled = true;
+      document.getElementById("mytitle").innerHTML=   homehi + titlepref + "הטיית פעלים";
+      document.getElementById("headerbar").style.backgroundColor = homebc
+     // document.getElementById("homebtn").style.backgroundColor = homebc
+     
+
+
+    } else  if (activepage == belongingpage) {
+      document.getElementById("belongingdoc").style.display = "block";
+      document.getElementById("belongingbtn").disabled = true;
+      document.getElementById("mytitle").innerHTML=  belonginghi+ titlepref + "שייכות";
+      document.getElementById("headerbar").style.backgroundColor = belongingbc;
+     // document.getElementById("belongingbtn").style.backgroundColor = belongingbc;
+
+    } else  if (activepage == blesspage) {
+      document.getElementById("blessdoc").style.display = "block";
+      document.getElementById("blessbtn").disabled = true;
+      document.getElementById("mytitle").innerHTML= blesshi +  titlepref + "ברכות";
+      document.getElementById("headerbar").style.backgroundColor = blessbc;
+    //  document.getElementById("blessbtn").style.backgroundColor = blessbc;
+    } else  if (activepage == proverbspage) {
+      document.getElementById("proverbsdoc").style.display = "block";
+      document.getElementById("proverbsbtn").disabled = true;
+      document.getElementById("mytitle").innerHTML= proverbshi +  titlepref + "פתגמים";
+      document.getElementById("headerbar").style.backgroundColor = proverbsbc
+     // document.getElementById("proverbsbtn").style.backgroundColor = proverbsbc
+    } else  if (activepage == dicpage) {
+      document.getElementById("dicdoc").style.display = "block";
+      document.getElementById("dicbtn").disabled = true;
+      document.getElementById("mytitle").innerHTML= dichi +  titlepref + "מילונים";
+      document.getElementById("headerbar").style.backgroundColor = dicbc
+    } else  if (activepage == aboutpage) {
+      document.getElementById("aboutdoc").style.display = "block";
+      document.getElementById("aboutbtn").disabled = true;
+      document.getElementById("mytitle").innerHTML=  abouthi +  titlepref + "אודות";
+      document.getElementById("headerbar").style.backgroundColor = aboutbc
+    //  document.getElementById("aboutbtn").style.backgroundColor = aboutbc
+  }
+  }
+ // home functiones
+
+   
+
+ </script>  
+</html>
