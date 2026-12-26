@@ -16,3 +16,4 @@ log/StackTraces.txt
 log/Errors.txt
 log/AnyDebug.txt
 /log/Who_Deleted_Rides.txt
+*.pubxml.user
